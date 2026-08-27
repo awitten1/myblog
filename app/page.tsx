@@ -11,7 +11,7 @@ export default function Page() {
         Hi! I'm Andrew Witten.
         I’m a PhD student at the University of Maryland interested in database systems,
         CPU performance, and systems in general. I previously worked as a software engineer at
-        MotherDuck and MongoDB. This blog is a place for me to write about those
+        OpenAI (PhD intern), MotherDuck and MongoDB. This blog is a place for me to write about those
         technical topics and anything else I happen to be thinking about.
         For fun, I enjoy running, going to the gym, and playing chess.
         </p>
