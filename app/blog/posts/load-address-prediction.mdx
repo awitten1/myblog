@@ -109,14 +109,14 @@ Each load would wait for the previous load to produce `dep`, so the loop's runti
 `iterations × load latency`.
 
 On M2 processors, we actually observe something different.  The runtime of this program depends on
-the contents of the array `arr` and on which CPU core the program runs on.  I filled the array in
+the contents of the array `arr` and on which CPU core the program runs on.  We fill the array in
 two different ways:
 
 - **strided** — each element points `s` positions ahead, e.g. `arr[i] = i + s`, so
   `dep` walks the array as `0, s, 2s, 3s, …`
 - **random** — `arr` is a random permutation of `0..N-1`
 
-Both arrays fit in L1 and are warmed before measurement, so every load is an L1 hit.  The only
+Both arrays fit in the L1 cache, so every load is an L1 hit.  The only
 thing that changes between the two runs is the pattern of addresses visited.  If the CPU is doing
 nothing special, the two should perform identically.
 
@@ -135,14 +135,14 @@ They do not perform identically.  On the P-core, `strided` runs roughly twice as
 `random`.
 On the E-core, `strided` and `random` perform almost identically.
 
-The P-core is doing something that depends on the address stream.  When the addresses form a
+The P-core is doing something that depends on the sequence of addresses.  When the addresses form a
 predictable pattern, successive loads can issue in parallel instead of serializing on the prior
 load's result.  This is the behavior the Apple patent describes.  When the addresses are
 unpredictable, the predictor has nothing to latch onto and the loop falls back to serialized
-execution.  The E-core, by contrast, appears to have no such predictor: its runtime is
-governed by load-use latency regardless of how addressable the pattern is.
+execution.  The E-core, however, does not seem to have this predictor.  There the runtime of the
+program is independent of the contents of the arr and load instructions are serialized.
 
-This is already suggestive, but it does not yet distinguish *address* prediction from *value*
+This alone does not yet distinguish *address* prediction from *value*
 prediction. In the strided case the loaded values are highly regular as well as the addresses, so
 either mechanism could explain the speedup.
 
