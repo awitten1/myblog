@@ -1,0 +1,76 @@
+---
+title: 'Implementing a Symmetric Hash Join in PostgreSQL'
+publishedAt: '2026-12-02'
+summary: 'Implementing a Symmetric Hash Join in PostgreSQL'
+---
+
+I've recently been interested in learning more about how PostgreSQL executes queries.
+Postgres uses the traditional getNext iterator model for query execution.
+In the iterator model each operator exposes a getNext function which allows other operators
+to pull values from it.  Postgres executes the query by repeatedly calling getNext on the
+topmost operator of the query.  That operator calls getNext on its children, which recursively
+call getNext on their children, all the way to the leaf nodes of the query plan.  This allows
+operators to stream results from their children operators without materializing large intermediates.
+
+This is explained more in [execProcnode.c](https://github.com/postgres/postgres/blob/REL_17_6/src/backend/executor/execProcnode.c#L54)
+in the Postgres source code.  In Postgres, this getNext function is called `ExecProcNode`.
+An operator's init function sets its ExecProcNode to the correct function.
+For example, the sequential scan operator sets `ExecProcNode` in [nodeSeqscan.c](https://github.com/postgres/postgres/blob/REL_17_6/src/backend/executor/nodeSeqscan.c#L140).
+
+With this in mind, I was surprised and interested to learn that Postgres has an operator specifically for `Hash`:
+```
+tpch=# explain select * from part p join lineitem l on p.p_partkey = l.l_partkey;
+                                QUERY PLAN
+---------------------------------------------------------------------------
+ Hash Join  (cost=866.00..20369.33 rows=600000 width=254)
+   Hash Cond: (l.l_partkey = p.p_partkey)
+   ->  Seq Scan on lineitem l  (cost=0.00..17928.00 rows=600000 width=123)
+   ->  Hash  (cost=616.00..616.00 rows=20000 width=131)
+         ->  Seq Scan on part p  (cost=0.00..616.00 rows=20000 width=131)
+```
+I found that interesting because it doesn't make sense for `Hash` to implement `ExecProcNode`.
+And as you can see [here](https://github.com/postgres/postgres/blob/REL_17_6/src/backend/executor/nodeHash.c#L93)
+the `Hash` operator does not implement that function.  Instead the `Hash Join` operator directly accesses
+the hash table from `Hash` operator's state.  This happens [here](https://github.com/postgres/postgres/blob/REL_17_6/src/backend/executor/nodeHashjoin.c#L345).
+In this way, Postgres steps outside the normal `ExecProcNode` interface.
+
+Based on this, I was curious what it would look like to implement a Symmetric Hash Join (SHJ) [\[1\]](#ref-1) in Postgres.
+The goal of a SHJ is to produce tuples as early as possible. This is in contrast with a regular
+hash join where an entire hash table has to be built on one side before any tuples can be produced from the operator.
+In a Symmetric Hash Join, hash tables are built on both sides of the join.
+When a tuple comes in, it is first used to probe the hash table of the other side of the join that has already been built.
+If it matches any tuples in that hash table, result tuples are produced from the SHJ.
+Then the tuple is inserted into the hash table corresponding to its side of the join.
+
+I asked Claude to implement an SHJ operator in Postgres 17 and I was happy to learn that the code was not that complicated.
+It made the following changes:
+
+1. Modified the Hash operator to [set `ExecProcNode`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHash.c#L504) to a function which does the following: pulls a tuple from its child by calling ExecProcNode on its child, inserts the tuple into its hash table, and returns the tuple to its parent.  This function is [`ExecHashPipelined`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHash.c#L128-L186) in [nodeHash.c](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHash.c).
+
+2. Added new function [`ExecSymHashJoin`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHashjoin.c#L733-L917) in [nodeHashjoin.c](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHashjoin.c).  This function implements the logic of the pipelined hash join.  This is the [`ExecProcNode`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHashjoin.c#L950) for the Symmetric Hash Join.  It is implemented as a state machine.  First, it [allocates hash tables and gives one to both of its child Hash operators](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHashjoin.c#L755-L781).  Then the state machine alternates between states [`SHJ_NEED_NEW_TUPLE`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHashjoin.c#L783) and [`SHJ_SCAN_BUCKET`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHashjoin.c#L885).  The first pulls a tuple from a child Hash operator (alternating the between the two) and then moves into the SHJ_SCAN_BUCKET state.
+
+3. When in the SHJ_SCAN_BUCKET state, we probe the other side’s hash table with the current tuple and emit a matching tuple.  This is done in the function [`ExecScanHashBucketSymmetric`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/executor/nodeHash.c#L2183-L2237).  If it has no matches, we move back into the SHJ_NEED_NEW_TUPLE state.
+
+4. Modified the struct [`HashJoinState`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/include/nodes/execnodes.h#L2212-L2223).  Database operators are stateful in the sense that they store state across getNext calls.  We had to modify this struct to store 1) a second hash table, 2) the current state that the state machine is in, 3) which Hash operator to pull from next, and 4) which tuple to use to probe the hash table.
+
+5. Modified the planner to output this operator.  We modified the function [`create_hashjoin_plan`](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/optimizer/plan/createplan.c#L4767-L4775) to output a symmetric hash join instead of a hash join whenever the setting enable_symmetric_hashjoin is enabled and whenever the join is not parallel (which is not currently supported).  This function enable_symmetric_hashjoin was also modified to [emit a Hash operator over both child operators](https://github.com/awitten1/postgres/blob/10ded2dac35f5ab60f38430ea8b1970bd3b76074/src/backend/optimizer/plan/createplan.c#L4914-L4935) instead of over just a single child operator.
+
+Now we can see the plan getting used:
+```
+university=# EXPLAIN SELECT s.name, t.course_id FROM student s JOIN takes t ON s.id = t.id;
+                               QUERY PLAN
+-------------------------------------------------------------------------
+ Symmetric Hash Join  (cost=28.90..50.40 rows=910 width=36)
+   Hash Cond: ((t.id)::text = (s.id)::text)
+   ->  Pipelined Hash  (cost=0.00..19.10 rows=910 width=21)
+         ->  Seq Scan on takes t  (cost=0.00..19.10 rows=910 width=21)
+   ->  Pipelined Hash  (cost=0.00..18.40 rows=840 width=33)
+         ->  Seq Scan on student s  (cost=0.00..18.40 rows=840 width=33)
+```
+
+
+## References
+
+<div id="ref-1">[1] [Dataflow Query Execution in a Parallel Main-Memory Environment](https://cs.uwaterloo.ca/~david/cs448/symmetric-hash-join.pdf)</div>
+
+<div id="ref-2">[2] [An Initial Study of Overheads of Eddies](https://dl.acm.org/doi/pdf/10.1145/974121.974129)</div>
