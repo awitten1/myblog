@@ -16,9 +16,9 @@ export default function Page() {
         For fun, I enjoy running, going to the gym, and playing chess.
         </p>
         <img className="intro-photo" src="/lone-cypress.jpeg" alt="Me at the Lone Cypress." />
-      </div>
-      <div className="section-content">
-        <BlogPosts />
+        <div className="intro-posts">
+          <BlogPosts />
+        </div>
       </div>
     </section>
   )

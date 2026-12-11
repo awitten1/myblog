@@ -87,7 +87,7 @@ body {
 }
 
 body {
-  max-width: 850px;
+  max-width: 910px;
   margin: 0 auto;
   padding: 2rem 1rem;
   line-height: 1.6;
@@ -194,33 +194,42 @@ a:hover {
 }
 
 .intro {
-  display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
-  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "text photo"
+    "posts photo";
+  column-gap: 1.5rem;
+  row-gap: 1.5rem;
 }
 
 .intro p {
+  grid-area: text;
   margin: 0;
-  flex: 1;
+}
+
+.intro-posts {
+  grid-area: posts;
 }
 
 .intro-photo {
-  width: 320px;
+  grid-area: photo;
+  align-self: start;
+  width: 100%;
   height: auto;
-  flex-shrink: 0;
   border-radius: 12px;
   border: 1px solid var(--border);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 880px) {
   .intro {
-    flex-direction: column;
-  }
-
-  .intro-photo {
-    width: 100%;
-    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "text"
+      "photo"
+      "posts";
   }
 }
 
