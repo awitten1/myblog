@@ -1,0 +1,37 @@
+---
+title: 'RaBitQ, Explained by Pictures'
+publishedAt: '2026-12-22'
+summary: 'An interactive, picture-first tour of RaBitQ: how one bit per dimension is enough to estimate distances between vectors.'
+---
+
+[RaBitQ](https://arxiv.org/abs/2405.12497) squeezes a vector down to one bit per dimension and can still tell you, with a guarantee, how close it is to a query.
+Every figure below is interactive.
+
+## 1. Snap to the nearest corner
+
+A unit vector is a point on a sphere.  RaBitQ replaces it with the nearest point from a fixed set, the codebook.  With one bit per dimension that set is the corners of a cube, and the cube is given a random turn first.
+
+<RabitqGlobe caption="Each cell of the sphere is everything that snaps to one code. Drag the tip of o to move it, drag anywhere else to turn the view, and press the button to turn the codebook." />
+
+## 2. The random turn removes the worst case
+
+Each chart below is one vector with 64 dimensions, drawn as 64 bars.  The red ticks are its one-bit code: just the sign of each bar, all at the same height.  The better the bars match the ticks, the smaller the angle between vector and code.
+
+<RabitqRotationBars caption="A vector with one big coordinate is as far from every cube corner as it can get. Rotating spreads its length over all 64 bars, and the angle to its code settles near 37° whatever the vector looked like before." />
+
+## 3. Stretch the code until it touches the tangent plane
+
+This is the slice containing the vector o and the query q.  Each red dot is the code from a different random rotation, and its shadow on the q line is an estimate.  Raw codes float too low, so their shadows are too short.  Dividing by one stored number pushes every dot up onto the plane touching the sphere at o.
+
+<RabitqTangentSlice caption="Switch between the raw code and the corrected one and watch the average estimate move onto the true value. Then raise the dimensions: the cloud narrows and so does the histogram." />
+
+## 4. More bits, more directions
+
+With more than one bit per dimension the codebook is a finer grid, but only the direction of each grid point matters.
+
+<RabitqGridCircle caption="A two-dimensional cartoon. Grey grid points are pushed onto the circle, and each wedge is everything that snaps to one direction. Drag o around the circle." />
+
+## Read more
+
+- [The RaBitQ paper](https://arxiv.org/abs/2405.12497) (Gao and Long, SIGMOD 2024)
+- [Extended RaBitQ](https://arxiv.org/abs/2409.09913), the follow-up that uses more than one bit per dimension

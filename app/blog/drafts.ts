@@ -3,4 +3,6 @@ export const DRAFT_SLUGS = [
   // Example: 'vega'
   'curry-howard-lean',
   'vega',
+  'exploring-speculative-execution',
+  'rabitq',
 ]

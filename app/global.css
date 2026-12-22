@@ -275,6 +275,12 @@ a:hover {
   color: var(--fg);
 }
 
+/* plot.css sets a global `path { fill: none }`, which would otherwise blank
+   KaTeX's SVG glyphs (square roots, stretchy delimiters). */
+.katex svg path {
+  fill: currentColor;
+}
+
 .prose ul,
 .prose ol {
   padding-left: 1.5rem;

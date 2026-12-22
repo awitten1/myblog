@@ -6,6 +6,12 @@ import { Iframe } from 'app/components/iframe'
 import { LinePlot } from 'app/components/plots'
 import { LapPlot } from 'app/components/lap-plot'
 import { VegaChart } from 'app/components/client/vega'
+import {
+  RabitqGlobe,
+  RabitqRotationBars,
+  RabitqTangentSlice,
+  RabitqGridCircle,
+} from 'app/components/client/rabitq/geometry-figures'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 
 function Table({ data }) {
@@ -113,6 +119,10 @@ const baseComponents: MDXComponents = {
   LapPlot,
   Iframe,
   VegaChart,
+  RabitqGlobe,
+  RabitqRotationBars,
+  RabitqTangentSlice,
+  RabitqGridCircle,
   SyntaxHighlighter: (props) => (
     <SyntaxHighlighter
       useInlineStyles={false}

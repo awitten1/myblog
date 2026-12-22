@@ -1,0 +1,554 @@
+/* Shared styling for the RaBitQ post figures. */
+
+:root {
+  --rq-surface: #fbfaf8;
+  --rq-o: #2563c9;
+  --rq-obar: #c56a00;
+  --rq-q: #0c8a5a;
+  --rq-err: #d0304c;
+  --rq-muted: #8a857f;
+  --rq-grid: #e4e0da;
+  --rq-band: rgba(37, 99, 201, 0.1);
+}
+
+[data-theme='dark'] {
+  --rq-surface: #101317;
+  --rq-o: #6aa8ff;
+  --rq-obar: #ffb454;
+  --rq-q: #5ad6a0;
+  --rq-err: #ff6b81;
+  --rq-muted: #7d848d;
+  --rq-grid: #262b32;
+  --rq-band: rgba(106, 168, 255, 0.12);
+}
+
+.rq-figure {
+  margin: 2rem 0;
+}
+
+.rq-frame {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--rq-surface);
+  overflow: hidden;
+}
+
+.rq-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rq-figure figcaption b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* Mafs theming */
+.rq-frame .MafsView {
+  --mafs-bg: transparent;
+  --mafs-fg: var(--fg);
+  --mafs-line-color: var(--rq-grid);
+  --grid-line-subdivision-color: var(--rq-grid);
+  --mafs-origin-color: var(--rq-muted);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.rq-frame .MafsView {
+  cursor: default;
+}
+
+.rq-narrow {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Controls */
+.rq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+}
+
+.rq-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rq-controls input[type='range'] {
+  accent-color: var(--rq-o);
+  width: 150px;
+}
+
+.rq-controls input[type='checkbox'] {
+  accent-color: var(--rq-o);
+}
+
+.rq-btn {
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.32rem 0.7rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.rq-btn:hover {
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
+  border-color: var(--rq-muted);
+}
+
+.rq-btn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--rq-o) 22%, transparent);
+  border-color: var(--rq-o);
+}
+
+.rq-select {
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--fg);
+  background: var(--rq-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.28rem 0.5rem;
+}
+
+/* Readouts */
+.rq-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+.rq-readout span b {
+  font-weight: 600;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.rq-readout .rq-wide {
+  flex-basis: 100%;
+}
+
+.rq-c-o {
+  color: var(--rq-o) !important;
+}
+.rq-c-obar {
+  color: var(--rq-obar) !important;
+}
+.rq-c-q {
+  color: var(--rq-q) !important;
+}
+.rq-c-err {
+  color: var(--rq-err) !important;
+}
+
+.rq-val {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  min-width: 2.6em;
+  display: inline-block;
+}
+
+/* three.js stage */
+.rq-stage {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.rq-stage:active {
+  cursor: grabbing;
+}
+
+.rq-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rq-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  font-family: 'KaTeX_Math', 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 0 6px var(--rq-surface), 0 0 3px var(--rq-surface);
+  will-change: transform;
+}
+
+.rq-hud {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.8rem;
+  pointer-events: none;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--fg-muted);
+  background: color-mix(in srgb, var(--rq-surface) 78%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+}
+
+.rq-hud b {
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rq-hint {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.6rem;
+  pointer-events: none;
+  font-size: 0.72rem;
+  color: var(--rq-muted);
+}
+
+.rq-bits {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.rq-bits i {
+  font-style: normal;
+  display: inline-block;
+  width: 1.35em;
+  text-align: center;
+  border-radius: 4px;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.rq-bits i[data-on='1'] {
+  background: var(--rq-obar);
+  color: #14100a;
+}
+
+/* Two-up layout */
+.rq-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.rq-split > div + div {
+  border-left: 1px solid var(--border);
+}
+
+.rq-panel-title {
+  padding: 0.6rem 0.9rem 0;
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 700px) {
+  .rq-split {
+    grid-template-columns: 1fr;
+  }
+  .rq-split > div + div {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .rq-stage {
+    height: 360px;
+  }
+}
+
+/* Bit-trick widget */
+.rq-bitgrid {
+  padding: 1rem 0.9rem;
+  overflow-x: auto;
+}
+
+.rq-bitgrid table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  margin: 0 auto;
+  width: auto;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+}
+
+.rq-bitgrid td,
+.rq-bitgrid th {
+  border: none;
+  padding: 0;
+  background: none;
+  text-align: center;
+  font-weight: 400;
+}
+
+.rq-bitgrid th {
+  text-align: right;
+  padding-right: 0.7rem;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.rq-bitgrid td.rq-sum {
+  text-align: left;
+  padding-left: 0.8rem;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.rq-bitgrid td.rq-sum b {
+  color: var(--fg);
+}
+
+.rq-cell {
+  display: inline-block;
+  width: 1.9em;
+  height: 1.9em;
+  line-height: 1.9em;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  color: var(--rq-muted);
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+button.rq-cell {
+  font: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+.rq-cell[data-x='1'] {
+  background: var(--rq-obar);
+  color: #14100a;
+  font-weight: 600;
+}
+
+.rq-cell[data-q='1'] {
+  background: color-mix(in srgb, var(--rq-q) 28%, transparent);
+  color: var(--fg);
+}
+
+.rq-cell[data-qv] {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--rq-q) 28%, transparent);
+}
+
+.rq-cell[data-hit='1'] {
+  background: var(--rq-q);
+  color: #06140e;
+  font-weight: 600;
+}
+
+.rq-cell[data-dim='1'] {
+  opacity: 0.35;
+}
+
+.rq-bitgrid tr.rq-gap td,
+.rq-bitgrid tr.rq-gap th {
+  height: 0.6rem;
+}
+
+/* ---- Figures ported from the "seen as geometry" explainer ---------------- */
+
+.rqg {
+  --g-bg: #ffffff;
+  --g-ink: #14161a;
+  --g-soft: #4d565b;
+  --g-rule: #d5dadb;
+  --g-o: #0b5d63;
+  --g-code: #d23f1f;
+}
+
+[data-theme='dark'] .rqg {
+  --g-bg: #0d1416;
+  --g-ink: #e9efef;
+  --g-soft: #a9b6b8;
+  --g-rule: #2b383b;
+  --g-o: #5cc3c8;
+  --g-code: #ff7f5f;
+}
+
+.rqg-frame {
+  background: var(--g-bg);
+  color: var(--g-ink);
+  border: 1px solid var(--g-rule);
+  border-radius: 14px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.rqg canvas {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.rqg-globe {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.rqg-globe canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.rqg-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.rqg-globe + .rqg-ctl {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+.rqg-lab {
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.rqg-seg {
+  display: inline-flex;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rqg-seg button,
+.rqg-btn {
+  font: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  min-height: 40px;
+  min-width: 44px;
+  padding: 6px 14px;
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.rqg-seg button + button {
+  border-left: 1px solid currentColor;
+}
+
+.rqg-seg button[aria-pressed='true'] {
+  background: var(--g-o);
+  color: var(--g-bg);
+}
+
+.rqg-btn {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+
+.rqg-seg button:focus-visible,
+.rqg-btn:focus-visible,
+.rqg input:focus-visible {
+  outline: 3px solid var(--g-code);
+  outline-offset: 2px;
+}
+
+.rqg input[type='range'] {
+  width: 200px;
+  max-width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--g-o);
+  display: block;
+}
+
+.rqg-num {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+  margin-top: 18px;
+}
+
+.rqg-num div {
+  font-size: 14px;
+  color: var(--g-soft);
+  line-height: 1.35;
+}
+
+.rqg-num b {
+  display: block;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.15;
+  min-height: 1.15em;
+  color: var(--g-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rqg-num .rqg-c b {
+  color: var(--g-code);
+}
+
+.rqg-note {
+  font-size: 13.5px;
+  color: var(--g-soft);
+  margin-top: 8px;
+}
+
+.rqg-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 36px);
+  align-items: start;
+}
+
+.rqg-wide {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+.rqg-square {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+  .rqg-two,
+  .rqg-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
