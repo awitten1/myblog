@@ -21,9 +21,9 @@ Each chart below is one vector with 64 dimensions, drawn as 64 bars.  The red ti
 
 ## 3. Stretch the code until it touches the tangent plane
 
-This is the slice containing the vector o and the query q.  Each red dot is the code from a different random rotation, and its shadow on the q line is an estimate.  Raw codes float too low, so their shadows are too short.  Dividing by one stored number pushes every dot up onto the plane touching the sphere at o.
+A random rotation puts the code ō on the sphere about 37° from o, usually sticking out of the plane spanned by o and q.  Dropping ō straight onto that plane leaves a red shadow inside the circle — and because q lies in the plane, its projection onto q gives the exact same estimate as ⟨ō, q⟩.  Raw codes float too low, so their shadows are too short.  Dividing by one stored number pushes every ō — and its red shadow — up onto the plane touching the sphere at o.
 
-<RabitqTangentSlice caption="Switch between the raw code and the corrected one and watch the average estimate move onto the true value. Then raise the dimensions: the cloud narrows and so does the histogram." />
+<RabitqTangentSlice caption="Left: codes ō floating above the (o, q) plane and casting their red shadows straight down onto it. Middle and right: the same (o, q) plane seen from straight above, and the resulting estimates on q. Switch between the raw code and ō ÷ ⟨ō, o⟩, then raise the dimensions to watch all three panels update together." />
 
 ## 4. More bits, more directions
 
